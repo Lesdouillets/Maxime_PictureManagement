@@ -1,6 +1,8 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AppBootstrap } from "@/components/AppBootstrap";
+import { SyncStatus } from "@/components/SyncStatus";
 
 export const metadata: Metadata = {
   title: "Picture Management — Prototype",
@@ -23,9 +25,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/tags" className="hover:text-white">Tags</Link>
                 <Link href="/overrides" className="hover:text-white">Overrides</Link>
               </nav>
+              <div className="ml-auto">
+                <SyncStatus />
+              </div>
             </div>
           </header>
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">{children}</main>
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+            <AppBootstrap>{children}</AppBootstrap>
+          </main>
         </div>
       </body>
     </html>

@@ -1,0 +1,59 @@
+{
+  "images": [
+    { "id": "img-fr-flag", "storage_path": "/data/images/seed-fr-flag.svg", "alt_text": "Drapeau France", "created_at": "2026-04-24T00:00:00.000Z" },
+    { "id": "img-pt-flag", "storage_path": "/data/images/seed-pt-flag.svg", "alt_text": "Drapeau Portugal", "created_at": "2026-04-24T00:00:00.000Z" },
+    { "id": "img-mbappe", "storage_path": "/data/images/seed-mbappe.svg", "alt_text": "Mbappé (seed)", "created_at": "2026-04-24T00:00:00.000Z" },
+    { "id": "img-griezmann", "storage_path": "/data/images/seed-griezmann.svg", "alt_text": "Griezmann (seed)", "created_at": "2026-04-24T00:00:00.000Z" },
+    { "id": "img-ronaldo", "storage_path": "/data/images/seed-ronaldo.svg", "alt_text": "Ronaldo (seed)", "created_at": "2026-04-24T00:00:00.000Z" },
+    { "id": "img-bfernandes", "storage_path": "/data/images/seed-bfernandes.svg", "alt_text": "B. Fernandes (seed)", "created_at": "2026-04-24T00:00:00.000Z" },
+    { "id": "img-euro", "storage_path": "/data/images/seed-euro.svg", "alt_text": "Euro 2028", "created_at": "2026-04-24T00:00:00.000Z" }
+  ],
+  "tags": [
+    { "id": "tag-country-fr", "kind": "country", "value": "FR" },
+    { "id": "tag-country-pt", "kind": "country", "value": "PT" },
+    { "id": "tag-team-france", "kind": "team", "value": "France" },
+    { "id": "tag-team-portugal", "kind": "team", "value": "Portugal" },
+    { "id": "tag-player-mbappe", "kind": "player", "value": "Mbappé" },
+    { "id": "tag-player-griezmann", "kind": "player", "value": "Griezmann" },
+    { "id": "tag-player-ronaldo", "kind": "player", "value": "Ronaldo" },
+    { "id": "tag-player-bfernandes", "kind": "player", "value": "B. Fernandes" },
+    { "id": "tag-competition-euro", "kind": "competition", "value": "Euro 2028" },
+    { "id": "tag-sport-football", "kind": "sport", "value": "football" },
+    { "id": "tag-generic-flag", "kind": "generic", "value": "flag" }
+  ],
+  "image_tags": [
+    { "image_id": "img-fr-flag", "tag_id": "tag-country-fr", "weight": 3 },
+    { "image_id": "img-fr-flag", "tag_id": "tag-team-france", "weight": 1 },
+    { "image_id": "img-fr-flag", "tag_id": "tag-sport-football", "weight": 1 },
+    { "image_id": "img-fr-flag", "tag_id": "tag-generic-flag", "weight": 1 },
+
+    { "image_id": "img-pt-flag", "tag_id": "tag-country-pt", "weight": 3 },
+    { "image_id": "img-pt-flag", "tag_id": "tag-team-portugal", "weight": 1 },
+    { "image_id": "img-pt-flag", "tag_id": "tag-sport-football", "weight": 1 },
+    { "image_id": "img-pt-flag", "tag_id": "tag-generic-flag", "weight": 1 },
+
+    { "image_id": "img-mbappe", "tag_id": "tag-player-mbappe", "weight": 3 },
+    { "image_id": "img-mbappe", "tag_id": "tag-team-france", "weight": 2 },
+    { "image_id": "img-mbappe", "tag_id": "tag-country-fr", "weight": 1 },
+    { "image_id": "img-mbappe", "tag_id": "tag-sport-football", "weight": 1 },
+
+    { "image_id": "img-griezmann", "tag_id": "tag-player-griezmann", "weight": 3 },
+    { "image_id": "img-griezmann", "tag_id": "tag-team-france", "weight": 2 },
+    { "image_id": "img-griezmann", "tag_id": "tag-country-fr", "weight": 1 },
+    { "image_id": "img-griezmann", "tag_id": "tag-sport-football", "weight": 1 },
+
+    { "image_id": "img-ronaldo", "tag_id": "tag-player-ronaldo", "weight": 3 },
+    { "image_id": "img-ronaldo", "tag_id": "tag-team-portugal", "weight": 2 },
+    { "image_id": "img-ronaldo", "tag_id": "tag-country-pt", "weight": 1 },
+    { "image_id": "img-ronaldo", "tag_id": "tag-sport-football", "weight": 1 },
+
+    { "image_id": "img-bfernandes", "tag_id": "tag-player-bfernandes", "weight": 3 },
+    { "image_id": "img-bfernandes", "tag_id": "tag-team-portugal", "weight": 2 },
+    { "image_id": "img-bfernandes", "tag_id": "tag-country-pt", "weight": 1 },
+    { "image_id": "img-bfernandes", "tag_id": "tag-sport-football", "weight": 1 },
+
+    { "image_id": "img-euro", "tag_id": "tag-competition-euro", "weight": 3 },
+    { "image_id": "img-euro", "tag_id": "tag-sport-football", "weight": 1 }
+  ],
+  "overrides": []
+}

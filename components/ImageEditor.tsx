@@ -1,76 +1,69 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TagChip } from "@/components/TagChip";
 import { TagPicker } from "@/components/TagPicker";
-import type { ImageRecord, Tag, TagKind } from "@/lib/types";
+import { assetUrl } from "@/lib/config";
+import {
+  attachTagToImage,
+  deleteImage,
+  detachTagFromImage,
+  setTagWeight,
+  updateImage,
+} from "@/lib/clientRepo";
+import { toImageRecord, useStore } from "@/lib/store";
+import type { TagKind } from "@/lib/types";
 
 interface Props {
-  initial: ImageRecord;
+  imageId: string;
 }
 
-export function ImageEditor({ initial }: Props) {
+export function ImageEditor({ imageId }: Props) {
   const router = useRouter();
-  const [image, setImage] = useState<ImageRecord>(initial);
-  const [allTags, setAllTags] = useState<Tag[]>([]);
-  const [alt, setAlt] = useState(initial.alt_text ?? "");
+  const { state } = useStore();
+  const image = useMemo(() => toImageRecord(state, imageId), [state, imageId]);
   const [saving, setSaving] = useState(false);
+  const [alt, setAlt] = useState<string>(image?.alt_text ?? "");
 
-  useEffect(() => {
-    fetch("/api/tags", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => setAllTags(d.tags));
-  }, []);
+  if (!image) {
+    return (
+      <div className="panel">
+        <p className="text-sm text-slate-400">Image introuvable.</p>
+        <button className="btn-secondary mt-2" onClick={() => router.push("/library")}>
+          ← Retour
+        </button>
+      </div>
+    );
+  }
 
   async function saveAlt() {
+    if (!image) return;
     if (alt === (image.alt_text ?? "")) return;
     setSaving(true);
-    const res = await fetch(`/api/images/${image.id}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ alt_text: alt }),
-    });
-    const data = await res.json();
-    setImage(data.image);
-    setSaving(false);
+    try {
+      await updateImage(image.id, { alt_text: alt });
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function addTag(payload: { kind: TagKind; value: string; weight: number }) {
-    const res = await fetch(`/api/images/${image.id}/tags`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    setImage(data.image);
-    const tg = await fetch("/api/tags", { cache: "no-store" }).then((r) => r.json());
-    setAllTags(tg.tags);
+    await attachTagToImage(image!.id, payload);
   }
 
   async function removeTag(tagId: string) {
-    const res = await fetch(`/api/images/${image.id}/tags?tag_id=${tagId}`, {
-      method: "DELETE",
-    });
-    const data = await res.json();
-    setImage(data.image);
+    await detachTagFromImage(image!.id, tagId);
   }
 
   async function setWeight(tagId: string, weight: number) {
-    const res = await fetch(`/api/images/${image.id}/tags`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ tag_id: tagId, weight }),
-    });
-    const data = await res.json();
-    setImage(data.image);
+    await setTagWeight(image!.id, tagId, weight);
   }
 
-  async function deleteImage() {
-    if (!confirm("Supprimer cette image ? Cette action est définitive.")) return;
-    await fetch(`/api/images/${image.id}`, { method: "DELETE" });
+  async function doDelete() {
+    if (!confirm("Supprimer cette image ? (le binaire et l'entrée state.json seront supprimés du repo)")) return;
+    await deleteImage(image!.id);
     router.push("/library");
-    router.refresh();
   }
 
   return (
@@ -80,7 +73,7 @@ export function ImageEditor({ initial }: Props) {
           ← Retour
         </button>
         <h1 className="text-xl font-semibold flex-1">Édition d&apos;image</h1>
-        <button className="btn-danger" onClick={deleteImage}>
+        <button className="btn-danger" onClick={doDelete}>
           Supprimer
         </button>
       </div>
@@ -90,7 +83,7 @@ export function ImageEditor({ initial }: Props) {
           <div className="aspect-video bg-slate-950 rounded-md overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={image.storage_path}
+              src={assetUrl(image.storage_path)}
               alt={image.alt_text ?? ""}
               className="w-full h-full object-contain"
             />
@@ -112,7 +105,7 @@ export function ImageEditor({ initial }: Props) {
               onBlur={saveAlt}
             />
             <div className="text-xs text-slate-500 mt-1">
-              {saving ? "Enregistrement..." : "Sauvegarde au blur"}
+              {saving ? "Commit en cours..." : "Sauvegarde au blur (= commit)"}
             </div>
           </div>
 
@@ -150,9 +143,9 @@ export function ImageEditor({ initial }: Props) {
 
           <div className="panel space-y-3">
             <h2 className="font-semibold">Ajouter un tag</h2>
-            <TagPicker allTags={allTags} onPick={addTag} />
+            <TagPicker allTags={state.tags} onPick={addTag} />
             <p className="text-xs text-slate-500">
-              Si la valeur n&apos;existe pas, le tag sera créé automatiquement.
+              Si la valeur n&apos;existe pas, le tag est créé automatiquement.
             </p>
           </div>
         </div>

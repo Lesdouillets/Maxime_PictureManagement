@@ -1,6 +1,7 @@
 "use client";
 
 import { TagChip } from "@/components/TagChip";
+import { assetUrl } from "@/lib/config";
 import type { ResolutionResult } from "@/lib/types";
 
 interface Props {
@@ -51,7 +52,7 @@ export function ResolutionDebug({
                     <div className="w-24 aspect-video bg-slate-950 rounded overflow-hidden shrink-0">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={c.image.storage_path}
+                        src={assetUrl(c.image.storage_path)}
                         alt={c.image.alt_text ?? ""}
                         className="w-full h-full object-cover"
                       />

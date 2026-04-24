@@ -1,5 +1,6 @@
 "use client";
 
+import { assetUrl } from "@/lib/config";
 import type { ImageRecord, MatchContext } from "@/lib/types";
 
 interface Props {
@@ -16,7 +17,7 @@ export function MatchCard({ image, ctx, overridden }: Props) {
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={image.storage_path}
+              src={assetUrl(image.storage_path)}
               alt={image.alt_text ?? ""}
               className="w-full h-full object-cover"
             />

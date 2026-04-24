@@ -1,12 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { uploadImage } from "@/lib/clientRepo";
 
-interface Props {
-  onUploaded: () => void | Promise<void>;
-}
-
-export function ImageUploader({ onUploaded }: Props) {
+export function ImageUploader() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -18,13 +15,9 @@ export function ImageUploader({ onUploaded }: Props) {
     setErr(null);
     try {
       for (const file of Array.from(files)) {
-        const form = new FormData();
-        form.append("file", file);
-        form.append("alt_text", file.name.replace(/\.[^.]+$/, ""));
-        const res = await fetch("/api/images", { method: "POST", body: form });
-        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+        const alt = file.name.replace(/\.[^.]+$/, "");
+        await uploadImage(file, alt);
       }
-      await onUploaded();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Upload failed");
     } finally {
@@ -58,7 +51,7 @@ export function ImageUploader({ onUploaded }: Props) {
           disabled={busy}
           onClick={() => inputRef.current?.click()}
         >
-          {busy ? "Upload en cours..." : "Choisir des fichiers"}
+          {busy ? "Upload + commit..." : "Choisir des fichiers"}
         </button>
         <input
           ref={inputRef}
@@ -69,6 +62,9 @@ export function ImageUploader({ onUploaded }: Props) {
           onChange={(e) => handleFiles(e.target.files)}
         />
         {err && <p className="text-red-400 text-sm mt-2">{err}</p>}
+        <p className="text-xs text-slate-500 mt-2">
+          Chaque upload fait un commit dans le repo (1 pour le binaire + 1 pour state.json).
+        </p>
       </div>
     </div>
   );

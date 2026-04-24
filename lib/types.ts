@@ -69,3 +69,37 @@ export interface ResolutionResult {
   candidates: ScoredCandidate[];
   overridden: boolean;
 }
+
+// Persistance (ce qu'on sérialise dans state.json)
+export interface StoredImage {
+  id: string;
+  storage_path: string;
+  alt_text: string | null;
+  created_at: string;
+}
+
+export interface StoredImageTag {
+  image_id: string;
+  tag_id: string;
+  weight: number;
+}
+
+export interface StoredOverride {
+  event_key: string;
+  image_id: string;
+  created_at: string;
+}
+
+export interface AppState {
+  images: StoredImage[];
+  tags: Tag[];
+  image_tags: StoredImageTag[];
+  overrides: StoredOverride[];
+}
+
+export const EMPTY_STATE: AppState = {
+  images: [],
+  tags: [],
+  image_tags: [],
+  overrides: [],
+};

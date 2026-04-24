@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { tagUsageCount, useStore } from "@/lib/store";
+import { createTag, deleteTag, updateTag } from "@/lib/clientRepo";
 import { TAG_KINDS, type TagKind } from "@/lib/types";
 
-type TagRow = { id: string; kind: TagKind; value: string; usage_count: number };
-
 export function TagsManagerClient() {
-  const [tags, setTags] = useState<TagRow[]>([]);
+  const { state } = useStore();
   const [filterKind, setFilterKind] = useState<TagKind | "all">("all");
   const [newKind, setNewKind] = useState<TagKind>("team");
   const [newValue, setNewValue] = useState("");
@@ -17,65 +17,47 @@ export function TagsManagerClient() {
   });
   const [err, setErr] = useState<string | null>(null);
 
-  async function reload() {
-    const res = await fetch("/api/tags", { cache: "no-store" });
-    const data = await res.json();
-    setTags(data.tags);
-  }
-
-  useEffect(() => {
-    reload();
-  }, []);
-
-  const filtered = useMemo(() => {
-    return filterKind === "all" ? tags : tags.filter((t) => t.kind === filterKind);
-  }, [tags, filterKind]);
+  const rows = useMemo(() => {
+    const list = [...state.tags]
+      .map((t) => ({ ...t, usage_count: tagUsageCount(state, t.id) }))
+      .sort((a, b) => (a.kind + a.value).localeCompare(b.kind + b.value));
+    return filterKind === "all" ? list : list.filter((r) => r.kind === filterKind);
+  }, [state, filterKind]);
 
   async function create() {
     setErr(null);
     const v = newValue.trim();
     if (!v) return;
-    const res = await fetch("/api/tags", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind: newKind, value: v }),
-    });
-    if (!res.ok) {
-      setErr((await res.json()).error ?? "Création échouée");
-      return;
+    try {
+      await createTag(newKind, v);
+      setNewValue("");
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Erreur");
     }
-    setNewValue("");
-    await reload();
   }
 
-  function startEdit(row: TagRow) {
+  function startEdit(row: { id: string; kind: TagKind; value: string }) {
     setEditingId(row.id);
     setDraft({ kind: row.kind, value: row.value });
   }
 
   async function saveEdit(id: string) {
     setErr(null);
-    const res = await fetch(`/api/tags/${id}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(draft),
-    });
-    if (!res.ok) {
-      setErr((await res.json()).error ?? "Mise à jour échouée");
-      return;
+    try {
+      await updateTag(id, draft);
+      setEditingId(null);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Erreur");
     }
-    setEditingId(null);
-    await reload();
   }
 
-  async function remove(row: TagRow) {
+  async function remove(row: { id: string; usage_count: number }) {
     const warn =
       row.usage_count > 0
         ? `Ce tag est attaché à ${row.usage_count} image(s). Supprimer quand même ?`
         : "Supprimer ce tag ?";
     if (!confirm(warn)) return;
-    await fetch(`/api/tags/${row.id}`, { method: "DELETE" });
-    await reload();
+    await deleteTag(row.id);
   }
 
   return (
@@ -128,7 +110,7 @@ export function TagsManagerClient() {
               </option>
             ))}
           </select>
-          <span className="text-xs text-slate-400 ml-auto">{filtered.length} tags</span>
+          <span className="text-xs text-slate-400 ml-auto">{rows.length} tags</span>
         </div>
         <table className="w-full text-sm">
           <thead>
@@ -140,7 +122,7 @@ export function TagsManagerClient() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((row) => (
+            {rows.map((row) => (
               <tr key={row.id} className="border-b border-slate-900">
                 <td className="py-2 pr-2">
                   {editingId === row.id ? (
@@ -194,7 +176,7 @@ export function TagsManagerClient() {
                 </td>
               </tr>
             ))}
-            {filtered.length === 0 && (
+            {rows.length === 0 && (
               <tr>
                 <td colSpan={4} className="text-center text-slate-500 py-6">
                   Aucun tag.

@@ -1,39 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ImageUploader } from "@/components/ImageUploader";
 import { TagChip } from "@/components/TagChip";
-import { TAG_KINDS, type ImageRecord, type Tag, type TagKind } from "@/lib/types";
+import { allImageRecords, useStore } from "@/lib/store";
+import { assetUrl } from "@/lib/config";
+import { TAG_KINDS, type TagKind } from "@/lib/types";
 
 export function LibraryClient() {
-  const [images, setImages] = useState<ImageRecord[]>([]);
-  const [tags, setTags] = useState<Tag[]>([]);
+  const { state } = useStore();
   const [filterKind, setFilterKind] = useState<TagKind | "all">("all");
   const [filterValue, setFilterValue] = useState<string>("");
   const [query, setQuery] = useState("");
-  const [seeding, setSeeding] = useState(false);
-  const [seedMsg, setSeedMsg] = useState<string | null>(null);
 
-  async function reload() {
-    const [imgRes, tagRes] = await Promise.all([
-      fetch("/api/images", { cache: "no-store" }),
-      fetch("/api/tags", { cache: "no-store" }),
-    ]);
-    const imgs = (await imgRes.json()).images as ImageRecord[];
-    const tgs = (await tagRes.json()).tags as Tag[];
-    setImages(imgs);
-    setTags(tgs);
-  }
-
-  useEffect(() => {
-    reload();
-  }, []);
+  const images = useMemo(() => allImageRecords(state), [state]);
 
   const filterValues = useMemo(() => {
     if (filterKind === "all") return [];
-    return tags.filter((t) => t.kind === filterKind).map((t) => t.value);
-  }, [tags, filterKind]);
+    return state.tags.filter((t) => t.kind === filterKind).map((t) => t.value);
+  }, [state, filterKind]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -51,34 +37,13 @@ export function LibraryClient() {
     });
   }, [images, query, filterKind, filterValue]);
 
-  async function runSeed() {
-    setSeeding(true);
-    setSeedMsg(null);
-    try {
-      const res = await fetch("/api/seed", { method: "POST" });
-      const data = await res.json();
-      setSeedMsg(
-        `Créés: ${data.created.length}. Ignorés: ${data.skipped.length}.`
-      );
-      await reload();
-    } catch (e) {
-      setSeedMsg(e instanceof Error ? e.message : "Erreur seed");
-    } finally {
-      setSeeding(false);
-    }
-  }
-
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 flex-wrap">
         <h1 className="text-xl font-semibold flex-1">Bibliothèque d&apos;images</h1>
-        <button className="btn-secondary" onClick={runSeed} disabled={seeding}>
-          {seeding ? "Chargement..." : "Charger le seed de démo"}
-        </button>
       </div>
-      {seedMsg && <p className="text-sm text-slate-400">{seedMsg}</p>}
 
-      <ImageUploader onUploaded={reload} />
+      <ImageUploader />
 
       <div className="panel flex flex-wrap gap-3 items-end">
         <div className="flex-1 min-w-[10rem]">
@@ -134,13 +99,13 @@ export function LibraryClient() {
         {filtered.map((img) => (
           <Link
             key={img.id}
-            href={`/library/${img.id}`}
+            href={`/library/edit?id=${img.id}`}
             className="panel hover:border-cyan-500 transition block"
           >
             <div className="aspect-video bg-slate-950 rounded-md overflow-hidden mb-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={img.storage_path}
+                src={assetUrl(img.storage_path)}
                 alt={img.alt_text ?? ""}
                 className="w-full h-full object-cover"
               />
@@ -158,7 +123,7 @@ export function LibraryClient() {
         ))}
         {filtered.length === 0 && (
           <div className="col-span-full text-center text-slate-400 py-8">
-            Aucune image. Upload ou charge le seed.
+            Aucune image. Upload via le bloc ci-dessus.
           </div>
         )}
       </div>

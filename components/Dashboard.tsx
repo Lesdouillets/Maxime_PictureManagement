@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MatchSimulator } from "@/components/MatchSimulator";
 import { MatchCard } from "@/components/MatchCard";
 import { ResolutionDebug } from "@/components/ResolutionDebug";
-import { buildEventKey } from "@/lib/resolver";
-import type { MatchContext, ResolutionResult } from "@/lib/types";
+import { buildEventKey, resolve } from "@/lib/resolver";
+import { allImageRecords, toImageRecord, useStore } from "@/lib/store";
+import { clearOverride, setOverride } from "@/lib/clientRepo";
+import type { MatchContext } from "@/lib/types";
 
 const STORAGE_KEY = "picmgmt:ctx";
 
@@ -31,14 +33,9 @@ const DEFAULT_CTX: MatchContext = {
   event_key: "",
 };
 
-function withKey(ctx: MatchContext): MatchContext {
-  return { ...ctx, event_key: buildEventKey(ctx) };
-}
-
 export function Dashboard() {
+  const { state } = useStore();
   const [ctx, setCtx] = useState<MatchContext>(DEFAULT_CTX);
-  const [result, setResult] = useState<ResolutionResult | null>(null);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     try {
@@ -57,42 +54,24 @@ export function Dashboard() {
     }
   }, [ctx]);
 
-  const resolvedCtx = useMemo(() => withKey(ctx), [ctx]);
+  const resolvedCtx = useMemo<MatchContext>(
+    () => ({ ...ctx, event_key: buildEventKey(ctx) }),
+    [ctx]
+  );
 
-  const resolve = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/resolve", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(resolvedCtx),
-      });
-      const data = (await res.json()) as ResolutionResult;
-      setResult(data);
-    } finally {
-      setLoading(false);
-    }
-  }, [resolvedCtx]);
-
-  useEffect(() => {
-    const t = setTimeout(resolve, 200);
-    return () => clearTimeout(t);
-  }, [resolve]);
+  const result = useMemo(() => {
+    const pool = allImageRecords(state);
+    const overrideEntry = state.overrides.find((o) => o.event_key === resolvedCtx.event_key);
+    const overrideImage = overrideEntry ? toImageRecord(state, overrideEntry.image_id) : null;
+    return resolve(resolvedCtx, pool, overrideImage);
+  }, [state, resolvedCtx]);
 
   async function forceOverride(imageId: string) {
-    await fetch("/api/overrides", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ event_key: resolvedCtx.event_key, image_id: imageId }),
-    });
-    await resolve();
+    await setOverride(resolvedCtx.event_key, imageId);
   }
 
-  async function clearOverride() {
-    await fetch(`/api/overrides?event_key=${encodeURIComponent(resolvedCtx.event_key)}`, {
-      method: "DELETE",
-    });
-    await resolve();
+  async function removeOverride() {
+    await clearOverride(resolvedCtx.event_key);
   }
 
   return (
@@ -105,18 +84,18 @@ export function Dashboard() {
       </div>
       <div className="lg:col-span-3 space-y-4">
         <MatchCard
-          image={result?.chosen ?? null}
+          image={result.chosen}
           ctx={resolvedCtx}
-          overridden={result?.overridden ?? false}
+          overridden={result.overridden}
         />
       </div>
       <div className="lg:col-span-4">
         <ResolutionDebug
           result={result}
-          loading={loading}
-          hasOverride={result?.overridden ?? false}
+          loading={false}
+          hasOverride={result.overridden}
           onOverride={forceOverride}
-          onRemoveOverride={clearOverride}
+          onRemoveOverride={removeOverride}
         />
       </div>
     </div>
