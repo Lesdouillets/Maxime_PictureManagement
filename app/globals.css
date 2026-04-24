@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  background: #0b1220;
+  color: #e5e7eb;
+  min-height: 100%;
+}
+
+.panel {
+  @apply bg-slate-900/70 border border-slate-800 rounded-xl p-4;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition;
+}
+.btn-primary {
+  @apply btn bg-cyan-500 text-slate-950 hover:bg-cyan-400;
+}
+.btn-secondary {
+  @apply btn bg-slate-800 text-slate-100 hover:bg-slate-700;
+}
+.btn-danger {
+  @apply btn bg-red-600/80 text-white hover:bg-red-500;
+}
+
+.chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+}
+.chip-team    { @apply bg-emerald-500/20 text-emerald-300 border border-emerald-500/40; }
+.chip-player  { @apply bg-sky-500/20 text-sky-300 border border-sky-500/40; }
+.chip-country { @apply bg-amber-500/20 text-amber-200 border border-amber-500/40; }
+.chip-competition { @apply bg-violet-500/20 text-violet-200 border border-violet-500/40; }
+.chip-sport   { @apply bg-slate-500/20 text-slate-200 border border-slate-500/40; }
+.chip-mood    { @apply bg-pink-500/20 text-pink-200 border border-pink-500/40; }
+.chip-generic { @apply bg-slate-700/60 text-slate-200 border border-slate-600/60; }
+
+.input {
+  @apply w-full rounded-md bg-slate-900 border border-slate-700 px-2 py-1.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-500;
+}
+.label {
+  @apply block text-xs font-medium text-slate-400 mb-1;
+}
